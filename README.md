@@ -25,7 +25,7 @@ Then open <http://localhost:8080>.
 
 ## Deployment
 
-The site is deployed to GitHub Pages from the `main` branch via the workflow in `.github/workflows/pages.yml`.
+The site is published with GitHub Pages directly from the `main` branch. Every push to `main` triggers a rebuild.
 
 ## Notes
 
