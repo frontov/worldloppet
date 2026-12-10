@@ -32,3 +32,7 @@ The site is deployed to GitHub Pages from the `main` branch via the workflow in 
 - All fonts, images and logos are stored locally under `assets/`.
 - Header and footer are injected by `assets/js/app.js` on every page (`body[data-page]`).
 - Photography and trademarks belong to Worldloppet and the respective race organisers and partners.
+
+---
+
+Deployed automatically on every push to `main`.
