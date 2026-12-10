@@ -5,6 +5,105 @@
   const page = document.body.dataset.page || "";
   const root = "";
   const isStatic = new URLSearchParams(location.search).has("static");
+  const isRU = (document.documentElement.lang || "").toLowerCase().startsWith("ru") || location.pathname.includes("/ru/");
+  const locale = isRU ? "ru-RU" : "en-US";
+  const assetBase = location.pathname.includes("/ru/") ? "../" : "";
+
+  const ruChrome = {
+    "Skip to content": "К содержанию",
+    "Open menu": "Открыть меню",
+    "Worldloppet — home": "Worldloppet — главная",
+    "Primary": "Основная навигация",
+    "Races": "Гонки",
+    "Passports": "Паспорт",
+    "Calendar": "Календарь",
+    "Results": "Результаты",
+    "News": "Новости",
+    "About": "О нас",
+    "MyLoppet login": "Вход в MyLoppet",
+    "Shop": "Магазин",
+    "Search": "Поиск",
+    "Worldloppet / Menu": "Worldloppet / Меню",
+    "Close": "Закрыть",
+    "What is Worldloppet": "Что такое Worldloppet",
+    "Member races": "Гонки-участники",
+    "Partners": "Партнёры",
+    "Contact": "Контакты",
+    "Passports & Masters": "Паспорт и Мастера",
+    "The Passport": "Паспорт",
+    "Passport benefits": "Преимущества паспорта",
+    "Worldloppet Masters": "Мастера Worldloppet",
+    "Global Skiers": "Глобальные лыжники",
+    "Statistics": "Статистика",
+    "Races & Results": "Гонки и результаты",
+    "All races": "Все гонки",
+    "Global calendar": "Глобальный календарь",
+    "Global ranking": "Мировой рейтинг",
+    "Race results": "Результаты гонок",
+    "Gallery": "Галерея",
+    "Media": "Медиа",
+    "Photo gallery": "Фотогалерея",
+    "Video stories": "Видеоистории",
+    "Newsletter": "Рассылка",
+    "Press & media": "Пресса и медиа",
+    "Next start": "Следующий старт",
+    "19 December 2026 · Bad Gastein, Austria": "19 декабря 2026 · Бад-Гаштайн, Австрия",
+    "Open the calendar": "Открыть календарь",
+    "Laulupeo pst 25 · 51007 Tartu · Estonia": "Laulupeo pst 25 · 51007 Тарту · Эстония",
+    "Search races, passports, news…": "Поиск по гонкам, паспортам, новостям…",
+    "Search the site": "Поиск по сайту",
+    "The biggest community of cross-country skiers. 20 legendary ski marathons across Europe, America, Asia and Oceania.": "Крупнейшее сообщество лыжников-марафонцев. 20 легендарных гонок в Европе, Америке, Азии и Океании.",
+    "Calendar 2027": "Календарь 2027",
+    "Participants": "Участникам",
+    "Passport": "Паспорт",
+    "Masters": "Мастера",
+    "Series": "Серия",
+    "Laulupeo pst. 25, 51007 Tartu, Estonia": "Laulupeo pst. 25, 51007 Тарту, Эстония",
+    "Phone: +372 7421 644": "Телефон: +372 7421 644",
+    "© 2026 Worldloppet Ski Federation. All rights reserved.": "© 2026 Worldloppet Ski Federation. Все права защищены.",
+    "Privacy policy": "Политика конфиденциальности",
+    "Cookies policy": "Политика cookie",
+    "Cookies preferences": "Настройки cookie",
+    "Concept redesign · content from worldloppet.com": "Концепт-редизайн · контент с worldloppet.com",
+    "This site uses cookies. By continuing to use the site, you agree to our": "Сайт использует cookie. Продолжая пользоваться сайтом, вы соглашаетесь с",
+    "cookie policy": "политикой cookie",
+    "Accept": "Принять",
+    "Cookie notice": "Уведомление о cookie"
+  };
+
+  function localizeChrome(scope) {
+    if (!scope || !isRU) return;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const key = node.nodeValue.trim();
+      if (key && ruChrome[key]) node.nodeValue = node.nodeValue.replace(key, ruChrome[key]);
+    });
+    scope.querySelectorAll("[aria-label], [placeholder], [title], [alt]").forEach((el) => {
+      ["aria-label", "placeholder", "title", "alt"].forEach((attr) => {
+        const value = el.getAttribute(attr);
+        if (value && ruChrome[value]) el.setAttribute(attr, ruChrome[value]);
+      });
+    });
+  }
+
+  function languageSwitch() {
+    const file = location.pathname.split("/").pop() || "index.html";
+    const href = isRU ? `../${file}` : `ru/${file}`;
+    const label = isRU ? "EN" : "RU";
+    const title = isRU ? "Switch to English" : "Переключить на русский";
+    return `<a class="lang-switch" href="${href}${location.hash}" hreflang="${isRU ? "en" : "ru"}" lang="${isRU ? "en" : "ru"}" aria-label="${title}" title="${title}">${label}</a>`;
+  }
+
+  function pluralRaces(n) {
+    if (!isRU) return `${n} race${n === 1 ? "" : "s"}`;
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} гонка`;
+    if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return `${n} гонки`;
+    return `${n} гонок`;
+  }
 
   const headerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
@@ -178,8 +277,18 @@
   function injectChrome() {
     const headerMount = document.getElementById("site-header");
     const footerMount = document.getElementById("site-footer");
-    if (headerMount) headerMount.innerHTML = headerHTML;
-    if (footerMount) footerMount.innerHTML = footerHTML;
+    if (headerMount) {
+      headerMount.innerHTML = headerHTML;
+      localizeChrome(headerMount);
+      const actions = headerMount.querySelector(".header-actions");
+      if (actions) actions.insertAdjacentHTML("afterbegin", languageSwitch());
+      const featureImg = headerMount.querySelector(".menu-feature img");
+      if (featureImg) featureImg.src = `${assetBase}assets/img/news-vasaloppet.jpg`;
+    }
+    if (footerMount) {
+      footerMount.innerHTML = footerHTML;
+      localizeChrome(footerMount);
+    }
 
     const active = document.querySelector(`[data-nav="${page}"]`);
     if (active) active.classList.add("active");
@@ -215,7 +324,28 @@
     const results = document.getElementById("searchResults");
     if (!open || !input) return;
 
-    const index = [
+    const index = isRU ? [
+      { label: "Все гонки", note: "Гонки", href: "races.html" },
+      { label: "Паспорт и Мастера", note: "Паспорт", href: "passports.html" },
+      { label: "Преимущества паспорта", note: "Паспорт", href: "passports.html#benefits" },
+      { label: "Глобальные лыжники", note: "Паспорт", href: "passports.html#global" },
+      { label: "Календарь 2026/2027", note: "Календарь", href: "calendar.html" },
+      { label: "Мировой рейтинг", note: "Результаты", href: "results.html" },
+      { label: "Мастера Worldloppet", note: "Результаты", href: "results.html#masters" },
+      { label: "Последние результаты", note: "Результаты", href: "results.html#last-results" },
+      { label: "Что такое Worldloppet", note: "О нас", href: "about.html" },
+      { label: "Новости", note: "Медиа", href: "news.html" },
+      { label: "Фотогалерея", note: "Медиа", href: "gallery.html" },
+      { label: "Рассылка", note: "Медиа", href: "index.html#newsletter" },
+      { label: "Vasaloppet", note: "Швеция · 90 км, классика", href: "races.html" },
+      { label: "Marcialonga", note: "Италия · 70 км, классика", href: "races.html" },
+      { label: "American Birkebeiner", note: "США · 53 км, классика", href: "races.html" },
+      { label: "Engadin Skimarathon", note: "Швейцария · 42 км, свободный стиль", href: "races.html" },
+      { label: "Birkebeinerrennet", note: "Норвегия · 54 км, классика", href: "races.html" },
+      { label: "Tartu Maraton", note: "Эстония · 63 км, классика", href: "races.html" },
+      { label: "Jizerská 50", note: "Чехия · 50 км, классика", href: "races.html" },
+      { label: "Kangaroo Hoppet", note: "Австралия · 42 км, свободный стиль", href: "races.html" }
+    ] : [
       { label: "All races", note: "Races", href: "races.html" },
       { label: "Passports & Masters", note: "Passports", href: "passports.html" },
       { label: "Passport benefits", note: "Passports", href: "passports.html#benefits" },
@@ -297,7 +427,7 @@
     const counters = document.querySelectorAll("[data-count]");
     if (!counters.length) return;
     if (isStatic) {
-      counters.forEach((c) => (c.textContent = Number(c.dataset.count).toLocaleString("en-US")));
+      counters.forEach((c) => (c.textContent = Number(c.dataset.count).toLocaleString(locale)));
       return;
     }
     const animate = (el) => {
@@ -307,12 +437,12 @@
       const step = (now) => {
         const p = Math.min(1, (now - start) / dur);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString("en-US");
+        el.textContent = Math.round(target * eased).toLocaleString(locale);
         if (p < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
-    if (!("IntersectionObserver" in window)) { counters.forEach((c) => (c.textContent = Number(c.dataset.count).toLocaleString("en-US"))); return; }
+    if (!("IntersectionObserver" in window)) { counters.forEach((c) => (c.textContent = Number(c.dataset.count).toLocaleString(locale))); return; }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) { animate(entry.target); io.unobserve(entry.target); }
@@ -376,7 +506,7 @@
         card.hidden = !match;
         if (match) shown++;
       });
-      if (count) count.textContent = `${shown} race${shown === 1 ? "" : "s"}`;
+      if (count) count.textContent = pluralRaces(shown);
     };
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -426,10 +556,10 @@
         const status = form.parentElement.querySelector(".form-status") || form.querySelector(".form-status");
         const input = form.querySelector("input[type=email]");
         if (input && !input.value.includes("@")) {
-          if (status) status.textContent = "Please enter a valid email address.";
+          if (status) status.textContent = isRU ? "Введите корректный адрес электронной почты." : "Please enter a valid email address.";
           return;
         }
-        if (status) status.textContent = "Thanks — you are on the list. See you at the start line.";
+        if (status) status.textContent = isRU ? "Спасибо — вы в списке. Увидимся на старте." : "Thanks — you are on the list. See you at the start line.";
         form.reset();
       });
     });
@@ -440,7 +570,7 @@
     if (!figures.length) return;
     const box = document.createElement("div");
     box.className = "lightbox";
-    box.innerHTML = '<button class="lightbox-close">Close ×</button><img alt="">';
+    box.innerHTML = `<button class="lightbox-close">${isRU ? "Закрыть ×" : "Close ×"}</button><img alt="">`;
     document.body.appendChild(box);
     const img = box.querySelector("img");
     const close = () => { box.classList.remove("is-open"); document.body.style.overflow = ""; };

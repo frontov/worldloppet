@@ -4,7 +4,8 @@ A static, multi-page concept redesign of [worldloppet.com](https://www.worldlopp
 
 ## Pages
 
-- `index.html` — homepage
+- `index.html` — homepage (English)
+- `ru/index.html` — homepage (Russian)
 - `races.html` — 18 active member races + 2 suspended
 - `calendar.html` — 2026/27, 2027/28 and 2025/26 seasons
 - `passports.html` — passport, Masters and Global Skiers
@@ -12,6 +13,11 @@ A static, multi-page concept redesign of [worldloppet.com](https://www.worldlopp
 - `news.html` — stories from the Worldloppet family
 - `about.html` — history, leadership, partners
 - `gallery.html` — photo gallery with lightbox
+- `ru/*.html` — full Russian versions of all eight pages
+
+## Languages
+
+The site is fully bilingual: every page has an English and a Russian version. Use the `RU` / `EN` switch in the header to move between them. Russian pages live under `ru/` and share the same CSS, JavaScript and image assets.
 
 ## Local development
 
